@@ -73,7 +73,16 @@
    "get rid of",
    "opt out",
    "discontinue",
-   "kill"
+   "kill",
+   "void",
+   "want out",
+   "done with",
+   "no more",
+   "no longer",
+   "turn * off",
+   "take * off",
+   "shut down",
+   "withdraw"
   ],
   "REFUND": [
    "refund",
@@ -83,14 +92,25 @@
    "charge back",
    "chargeback",
    "get paid back",
-   "credit back"
+   "credit back",
+   "reimbursed",
+   "refunded",
+   "money returned",
+   "reverse the charge",
+   "reverse * charge",
+   "credit my"
   ],
   "RETURN": [
    "return",
    "send back",
    "send it back",
    "ship back",
-   "exchange"
+   "exchange",
+   "send * back",
+   "ship * back",
+   "swap",
+   "replace",
+   "exchange * for"
   ],
   "TRACK": [
    "track",
@@ -108,13 +128,24 @@
    "hasnt arrived",
    "has not arrived",
    "not arrived",
-   "lost"
+   "lost",
+   "shipped",
+   "shipment",
+   "not here",
+   "still not",
+   "on its way"
   ],
   "ADDRESS": [
    "address",
    "wrong address",
    "new address",
-   "moved"
+   "moved",
+   "street",
+   "where my order is going",
+   "delivery address",
+   "shipping address",
+   "zip code",
+   "apartment number"
   ],
   "PAYMENT": [
    "card",
@@ -123,16 +154,24 @@
    "billing info",
    "expired card",
    "new card",
-   "paypal"
+   "paypal",
+   "card on file",
+   "payment keeps failing",
+   "different card",
+   "bank card"
   ],
   "PAUSE": [
    "pause",
-   "hold",
    "skip",
    "break",
    "on hold",
    "freeze",
-   "suspend"
+   "suspend",
+   "take a break",
+   "break from",
+   "until",
+   "put on hold",
+   "on hold"
   ],
   "PLAN": [
    "upgrade",
@@ -143,7 +182,13 @@
    "premium",
    "basic plan",
    "pro plan",
-   "tier"
+   "tier",
+   "move me to",
+   "family plan",
+   "annual plan",
+   "monthly plan",
+   "change me to",
+   "switch me to"
   ],
   "PASSWORD": [
    "password",
@@ -153,7 +198,11 @@
    "sign in",
    "locked out",
    "cant access",
-   "forgot"
+   "forgot",
+   "log on",
+   "login isnt working",
+   "two factor",
+   "verification code"
   ],
   "BILLING": [
    "charged",
@@ -164,7 +213,12 @@
    "double charged",
    "charged twice",
    "receipt",
-   "fee"
+   "fee",
+   "statement",
+   "bill higher",
+   "invoices",
+   "overcharged",
+   "pricing"
   ],
   "HUMAN": [
    "human",
@@ -176,7 +230,11 @@
    "speak to",
    "talk to",
    "call me",
-   "supervisor"
+   "supervisor",
+   "someone",
+   "customer service",
+   "chat with a human",
+   "transfer me"
   ]
  },
  "objects": {
@@ -196,7 +254,10 @@
    "yearly",
    "annual",
    "trial",
-   "account"
+   "account",
+   "box",
+   "deliveries",
+   "premium"
   ],
   "ORDER": [
    "order",
@@ -212,7 +273,11 @@
    "product",
    "box",
    "it shipped",
-   "ordered"
+   "ordered",
+   "purchases",
+   "placed an order",
+   "just ordered",
+   "shipping"
   ]
  },
  "examples": [
@@ -574,5 +639,372 @@
    "text": "I'd like to downgrade to basic when my year ends",
    "intent": "change_plan"
   }
+ ],
+ "heldout": [
+  {
+   "text": "Kindly terminate my annual membership",
+   "intent": "cancel_subscription"
+  },
+  {
+   "text": "I'd like to stop my monthly box",
+   "intent": "cancel_subscription"
+  },
+  {
+   "text": "Please make sure I'm not billed again",
+   "intent": "cancel_subscription"
+  },
+  {
+   "text": "Don't renew my plan next month",
+   "intent": "cancel_subscription"
+  },
+  {
+   "text": "I want out of the subscription",
+   "intent": "cancel_subscription"
+  },
+  {
+   "text": "can u cancell my membrship",
+   "intent": "cancel_subscription"
+  },
+  {
+   "text": "Hold off on shipping my order, I don't want it anymore",
+   "intent": "cancel_order"
+  },
+  {
+   "text": "I placed an order 10 minutes ago, please void it",
+   "intent": "cancel_order"
+  },
+  {
+   "text": "Stop the delivery of order 99821",
+   "intent": "cancel_order"
+  },
+  {
+   "text": "I accidentally bought two, cancel one of them",
+   "intent": "cancel_order"
+  },
+  {
+   "text": "cancel",
+   "intent": "clarify"
+  },
+  {
+   "text": "I need to cancel something",
+   "intent": "clarify"
+  },
+  {
+   "text": "Can I get reimbursed for the late delivery?",
+   "intent": "refund_request"
+  },
+  {
+   "text": "The product was defective, I'd like my money returned",
+   "intent": "refund_request"
+  },
+  {
+   "text": "You charged me after I cancelled, refund it",
+   "intent": "refund_request"
+  },
+  {
+   "text": "How can I ship the dress back to you?",
+   "intent": "return_item"
+  },
+  {
+   "text": "I want to swap these headphones for another color",
+   "intent": "return_item"
+  },
+  {
+   "text": "Has my order shipped yet?",
+   "intent": "track_order"
+  },
+  {
+   "text": "My parcel is late",
+   "intent": "track_order"
+  },
+  {
+   "text": "Where is order 31415?",
+   "intent": "track_order"
+  },
+  {
+   "text": "Please update the delivery address for order 22222",
+   "intent": "change_address"
+  },
+  {
+   "text": "I gave you the wrong street name",
+   "intent": "change_address"
+  },
+  {
+   "text": "How do I change my card on file?",
+   "intent": "update_payment"
+  },
+  {
+   "text": "My bank issued me a new card",
+   "intent": "update_payment"
+  },
+  {
+   "text": "Can I take a break from my subscription for two months?",
+   "intent": "pause_subscription"
+  },
+  {
+   "text": "Freeze my membership until March",
+   "intent": "pause_subscription"
+  },
+  {
+   "text": "Move me to the family plan",
+   "intent": "change_plan"
+  },
+  {
+   "text": "I want a cheaper tier",
+   "intent": "change_plan"
+  },
+  {
+   "text": "I can't sign in to my account",
+   "intent": "reset_password"
+  },
+  {
+   "text": "Password reset link isn't working",
+   "intent": "reset_password"
+  },
+  {
+   "text": "What is the $9.99 charge on my statement?",
+   "intent": "billing_question"
+  },
+  {
+   "text": "I need a copy of my receipt",
+   "intent": "billing_question"
+  },
+  {
+   "text": "I want to talk to someone",
+   "intent": "talk_to_human"
+  },
+  {
+   "text": "Can a representative call me?",
+   "intent": "talk_to_human"
+  },
+  {
+   "text": "What are your store hours?",
+   "intent": "llm"
+  },
+  {
+   "text": "Do you have this in size 12?",
+   "intent": "llm"
+  },
+  {
+   "text": "How long does shipping to Alaska take?",
+   "intent": "llm"
+  },
+  {
+   "text": "Is my data shared with third parties?",
+   "intent": "llm"
+  },
+  {
+   "text": "The checkout button doesn't work on my phone",
+   "intent": "llm"
+  },
+  {
+   "text": "Do you offer student discounts?",
+   "intent": "llm"
+  }
+ ],
+ "blind": [
+  {
+   "text": "I'm done with this subscription, please end it",
+   "intent": "cancel_subscription"
+  },
+  {
+   "text": "Cancel my renewal",
+   "intent": "cancel_subscription"
+  },
+  {
+   "text": "no more monthly deliveries for me thanks",
+   "intent": "cancel_subscription"
+  },
+  {
+   "text": "How do I quit my plan?",
+   "intent": "cancel_subscription"
+  },
+  {
+   "text": "I don't want to pay for premium anymore",
+   "intent": "cancel_subscription"
+  },
+  {
+   "text": "remove my card and cancel the membership",
+   "intent": "cancel_subscription"
+  },
+  {
+   "text": "Cancel order 55555",
+   "intent": "cancel_order"
+  },
+  {
+   "text": "I want to cancel the lamp I just ordered",
+   "intent": "cancel_order"
+  },
+  {
+   "text": "Please don't send the order, I found it cheaper elsewhere",
+   "intent": "cancel_order"
+  },
+  {
+   "text": "stop my purchase from going out",
+   "intent": "cancel_order"
+  },
+  {
+   "text": "can you cancel that for me",
+   "intent": "clarify"
+  },
+  {
+   "text": "how do i cancel",
+   "intent": "clarify"
+  },
+  {
+   "text": "I returned the item two weeks ago and still haven't been refunded",
+   "intent": "refund_request"
+  },
+  {
+   "text": "Give me my money back",
+   "intent": "refund_request"
+  },
+  {
+   "text": "Please reverse the charge for order 4040",
+   "intent": "refund_request"
+  },
+  {
+   "text": "The shirt doesn't fit, can I return it?",
+   "intent": "return_item"
+  },
+  {
+   "text": "I'd like to send back the broken mug",
+   "intent": "return_item"
+  },
+  {
+   "text": "What's the status of my shipment?",
+   "intent": "track_order"
+  },
+  {
+   "text": "When is my package arriving?",
+   "intent": "track_order"
+  },
+  {
+   "text": "order 12345 still not here",
+   "intent": "track_order"
+  },
+  {
+   "text": "I need to change where my order is going",
+   "intent": "change_address"
+  },
+  {
+   "text": "Update my shipping address please",
+   "intent": "change_address"
+  },
+  {
+   "text": "Switch my payment to a different card",
+   "intent": "update_payment"
+  },
+  {
+   "text": "My payment keeps failing, my card is new",
+   "intent": "update_payment"
+  },
+  {
+   "text": "Pause my deliveries for a few weeks",
+   "intent": "pause_subscription"
+  },
+  {
+   "text": "Can I skip this month?",
+   "intent": "pause_subscription"
+  },
+  {
+   "text": "I want to upgrade my membership",
+   "intent": "change_plan"
+  },
+  {
+   "text": "Change me to the annual plan",
+   "intent": "change_plan"
+  },
+  {
+   "text": "Forgot password",
+   "intent": "reset_password"
+  },
+  {
+   "text": "My login isn't working",
+   "intent": "reset_password"
+  },
+  {
+   "text": "Why is my bill higher this month?",
+   "intent": "billing_question"
+  },
+  {
+   "text": "Where can I download my invoices?",
+   "intent": "billing_question"
+  },
+  {
+   "text": "Is there a human I can chat with?",
+   "intent": "talk_to_human"
+  },
+  {
+   "text": "transfer me to customer service",
+   "intent": "talk_to_human"
+  },
+  {
+   "text": "Do you sell gift cards?",
+   "intent": "llm"
+  },
+  {
+   "text": "What's your return policy for sale items?",
+   "intent": "llm"
+  },
+  {
+   "text": "The website is really slow today",
+   "intent": "llm"
+  },
+  {
+   "text": "Can I order without creating an account?",
+   "intent": "llm"
+  },
+  {
+   "text": "Are your products vegan?",
+   "intent": "llm"
+  },
+  {
+   "text": "Which payment methods do you accept?",
+   "intent": "llm"
+  }
+ ],
+ "negated_fulfilment": {
+  "ORDER": [
+   "ship",
+   "shipping",
+   "send",
+   "sending",
+   "deliver",
+   "delivering",
+   "dispatch",
+   "go out",
+   "going out"
+  ],
+  "SUBSCRIPTION": [
+   "renew",
+   "renewing",
+   "bill",
+   "billed",
+   "billing",
+   "charge",
+   "charged",
+   "charging",
+   "pay for",
+   "auto renew"
+  ]
+ },
+ "request_markers": [
+  "i want",
+  "i need",
+  "i d like",
+  "id like",
+  "i would like",
+  "please",
+  "pls",
+  "can you",
+  "could you",
+  "can i",
+  "how do i",
+  "how can i",
+  "give me",
+  "make sure",
+  "kindly",
+  "help me"
  ]
 }
