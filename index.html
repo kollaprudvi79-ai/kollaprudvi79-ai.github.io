@@ -176,6 +176,7 @@ button.run{background:var(--accent);color:#fff;border:0;border-radius:8px;paddin
     <button class="tab" role="tab" aria-selected="true" data-tab="research">Research agent</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="gateway">Gateway outage simulator</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="supply">Planning agent run</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="intent">Intent router (low-token)</button>
   </div>
 
   <!-- research -->
@@ -186,8 +187,17 @@ button.run{background:var(--accent);color:#fff;border:0;border-radius:8px;paddin
     <div id="answer"></div>
     <div id="results"></div>
     <p class="note">Search here runs BM25 with document-title headers in JavaScript over the opening sections of every PEP. The full system adds dense retrieval, reranking and a LangGraph agent. The sample questions show answers that system produced, with its node trace.</p>
-    <h3 style="margin:26px 0 8px;font-size:17px">What each retrieval technique added</h3>
+    <h3 style="margin:26px 0 4px;font-size:17px">Live evaluation: scored in your browser</h3>
+    <p class="small" style="margin:0 0 8px">57 test questions, each with a known correct PEP. Every setup searches all of them and is graded right now, on this page. Add your own question below and watch the scores change.</p>
+    <div class="scroll"><table id="liveeval"><thead><tr><th>Setup</th><th class="num">Recall@5</th><th class="num">MRR@10</th><th class="num">nDCG@10</th></tr></thead><tbody></tbody></table></div>
+    <p class="note" id="liveinfo"></p>
+    <div class="row" style="margin-top:8px"><input type="text" id="tq" placeholder="Your test question, e.g. 'string interpolation with an f prefix'" aria-label="Test question">
+      <input type="text" id="tg" placeholder="Correct PEP no., e.g. 498" aria-label="Correct PEP number" style="flex:0 0 190px;min-width:0">
+      <button class="run" id="addq">Add and re-score</button></div>
+    <p class="small" id="tmsg"></p>
+    <details style="margin-top:14px"><summary class="small" style="cursor:pointer">Full system results (Python, all passages, with dense retrieval)</summary>
     <div class="scroll"><table id="ablation"><thead><tr><th>Configuration</th><th class="num">Recall@5</th><th class="num">MRR@10</th><th class="num">nDCG@10</th></tr></thead><tbody></tbody></table></div>
+    <p class="note">The browser indexes the opening sections of each PEP; the Python system indexes every passage and adds dense retrieval, which is why the two tables differ.</p></details>
   </div>
 
   <!-- gateway -->
@@ -225,6 +235,26 @@ button.run{background:var(--accent);color:#fff;border:0;border-radius:8px;paddin
     <h3 style="font-size:16px;margin:22px 0 10px">4. Orders submitted</h3>
     <div class="scroll"><table id="plan"><thead><tr><th>Type</th><th>SKU</th><th>From</th><th>To</th><th class="num">Units</th><th class="num">Arrives (day)</th><th class="num">Cost</th></tr></thead><tbody></tbody></table></div>
   </div>
+
+  <!-- intent router -->
+  <div class="panel" id="p-intent">
+    <p style="margin-top:0">"Cancel my subscription" and "cancel my order" share a verb but need different actions. This router works out what the customer wants while spending as few LLM tokens as possible: free steps first, a tiny model prompt only when it is unsure.</p>
+    <div class="row"><input type="text" id="im" placeholder="Type a customer message, e.g. 'pls cancle my subscribtion'" aria-label="Customer message"><button class="run" id="iroute">Route</button></div>
+    <div class="row" id="ichips" style="margin-top:10px"></div>
+    <div id="iout"></div>
+    <h3 style="margin:26px 0 4px;font-size:17px">How it decides</h3>
+    <ol class="steps">
+      <li><b>Normalize</b>: lowercase, expand "don't", fix typos against the vocabulary ("cancle" to "cancel"). 0 tokens.</li>
+      <li><b>Action + object</b>: find the verb (cancel, refund, track…) and the thing (subscription or order). Cancel + subscription and cancel + order are different intents. Clauses like "but keep my subscription" are excluded. 0 tokens.</li>
+      <li><b>Similarity check</b>: compare with labelled example messages (character n-grams). If both steps agree, answer. 0 tokens.</li>
+      <li><b>Clarify instead of guessing</b>: "I want to cancel" has an action but no object, so it asks "your order or your subscription?" 0 tokens.</li>
+      <li><b>Small LLM only when unsure</b>: the two steps disagree or nothing matched, so a short classification prompt goes to a small model and returns a two-letter code.</li>
+      <li><b>Template reply</b> with the order number filled in, so no tokens are spent writing common answers.</li>
+    </ol>
+    <h3 style="margin:22px 0 4px;font-size:17px">Live evaluation on 48 test messages</h3>
+    <div class="scroll"><table id="ieval"><thead><tr><th>Approach</th><th class="num">Correct</th><th class="num">Handled with 0 tokens</th><th class="num">LLM tokens, whole set</th></tr></thead><tbody></tbody></table></div>
+    <p class="note" id="inote"></p>
+  </div>
 </section>
 
 <section id="skills">
@@ -258,33 +288,70 @@ document.querySelectorAll("[data-open]").forEach(a=>a.addEventListener("click",(
 // ---------- research: BM25 in the browser ----------
 const STOP=new Set("a an and are as at be but by can could do does for from has have how i if in into is it its of on or so that the their there these this to was we were what when where which who why will with you your should would may might python pep proposal proposals add added adds".split(" "));
 const tok=s=>(s.toLowerCase().match(/[a-z0-9_]+/g)||[]).filter(t=>!STOP.has(t)).map(t=>t.length>4&&t.endsWith("s")&&!t.endsWith("ss")?t.slice(0,-1):t);
-let DOCS=[],TF=[],LEN=[],AVG=0,IDF=Object.create(null),POST=Object.create(null),SAMPLES=[];
-async function loadResearch(){
-  const [docs,samples,abl]=await Promise.all(["data/peps.json","data/research_samples.json","data/retrieval_ablation.json"].map(u=>fetch(u).then(r=>r.json())));
-  DOCS=docs;SAMPLES=samples;
-  const df=Object.create(null);
-  DOCS.forEach((d,i)=>{const t=tok(`PEP ${d.p}: ${d.t}. ${d.t}. ${d.s}. ${d.x}`);LEN.push(t.length);const tf=Object.create(null);t.forEach(w=>tf[w]=(tf[w]||0)+1);TF.push(tf);
+let DOCS=[],SAMPLES=[],QUESTIONS=[],IDX={};
+const VARIANTS={plain:d=>d.x, headers:d=>`PEP ${d.p}: ${d.t}. ${d.s}. ${d.x}`, title2:d=>`PEP ${d.p}: ${d.t}. ${d.t}. ${d.s}. ${d.x}`};
+function buildIndex(textOf){
+  const TF=[],LEN=[],POST=Object.create(null),df=Object.create(null),IDF=Object.create(null);
+  DOCS.forEach((d,i)=>{const t=tok(textOf(d));LEN.push(t.length);const tf=Object.create(null);t.forEach(w=>tf[w]=(tf[w]||0)+1);TF.push(tf);
     for(const w in tf){df[w]=(df[w]||0)+1;(POST[w]=POST[w]||[]).push(i)}});
-  AVG=LEN.reduce((a,b)=>a+b,0)/LEN.length;const N=DOCS.length;
-  for(const w in df)IDF[w]=Math.log(1+(N-df[w]+.5)/(df[w]+.5));
-  document.getElementById("idxinfo").textContent=`${new Set(DOCS.map(d=>d.p)).size} PEPs, ${N.toLocaleString()} passages indexed in your browser. Or try a sample question:`;
+  const N=DOCS.length,AVG=LEN.reduce((a,b)=>a+b,0)/N;for(const w in df)IDF[w]=Math.log(1+(N-df[w]+.5)/(df[w]+.5));
+  return {TF,LEN,POST,IDF,AVG};
+}
+async function loadResearch(){
+  const [docs,samples,abl,qtext]=await Promise.all([fetch("data/peps.json").then(r=>r.json()),fetch("data/research_samples.json").then(r=>r.json()),
+    fetch("data/retrieval_ablation.json").then(r=>r.json()),fetch("data/questions.jsonl").then(r=>r.text())]);
+  DOCS=docs;SAMPLES=samples;QUESTIONS=qtext.trim().split("\n").map(l=>JSON.parse(l));
+  for(const k in VARIANTS)IDX[k]=buildIndex(VARIANTS[k]);
+  document.getElementById("idxinfo").textContent=`${new Set(DOCS.map(d=>d.p)).size} PEPs, ${DOCS.length.toLocaleString()} passages indexed in your browser. Or try a sample question:`;
   const qc=document.getElementById("qchips");
   SAMPLES.forEach((s,i)=>{const b=document.createElement("button");b.className="qchip";b.textContent=s.question;b.onclick=()=>showSample(i);qc.appendChild(b)});
   const tb=document.querySelector("#ablation tbody");
   abl.forEach((r,i)=>tb.insertAdjacentHTML("beforeend",`<tr${i===abl.length-1?' style="font-weight:600"':""}><td>${esc(r.config)}</td><td class="num">${r["recall@5"].toFixed(3)}</td><td class="num">${r["mrr@10"].toFixed(3)}</td><td class="num">${r["ndcg@10"].toFixed(3)}</td></tr>`));
+  runLiveEval();
 }
-function search(q,k=8){
-  const qt=[...new Set(tok(q))],s=new Float64Array(DOCS.length);
-  qt.forEach(w=>{const idf=IDF[w];if(!idf)return;POST[w].forEach(i=>{const f=TF[i][w];s[i]+=idf*f*2.5/(f+1.5*(.25+.75*LEN[i]/AVG))})});
-  const idx=[...s.keys()].filter(i=>s[i]>0).sort((a,b)=>s[b]-s[a]);
-  const seen=new Set(),out=[];for(const i of idx){if(seen.has(DOCS[i].p))continue;seen.add(DOCS[i].p);out.push([i,s[i]]);if(out.length>=k)break}
+function rerank(qt,cands){   // same heuristic as the Python reranker
+  const q=new Set(qt),n=q.size||1,ov=(a)=>{let c=0;for(const w of new Set(a))if(q.has(w))c++;return c};
+  return cands.map(([i,sc],r)=>{const d=DOCS[i];return [i,2*ov(tok(d.t))/n+.5*ov(tok(d.s))/n+ov(tok(d.x))/n+.3/(1+r)]}).sort((a,b)=>b[1]-a[1]);
+}
+function search(q,k=8,variant="title2",useRerank=false){
+  const ix=IDX[variant],qt=[...new Set(tok(q))],s=new Float64Array(DOCS.length);
+  qt.forEach(w=>{const idf=ix.IDF[w];if(!idf)return;ix.POST[w].forEach(i=>{const f=ix.TF[i][w];s[i]+=idf*f*2.5/(f+1.5*(.25+.75*ix.LEN[i]/ix.AVG))})});
+  let idx=[...s.keys()].filter(i=>s[i]>0).sort((a,b)=>s[b]-s[a]).slice(0,50).map(i=>[i,s[i]]);
+  if(useRerank)idx=rerank(qt,idx);
+  const seen=new Set(),out=[];for(const [i,sc] of idx){if(seen.has(DOCS[i].p))continue;seen.add(DOCS[i].p);out.push([i,sc]);if(out.length>=k)break}
   return {qt,out};
+}
+const LIVE_CONFIGS=[["Keyword search (BM25)","plain",false],["+ chunk headers","headers",false],["+ title weighted x2","title2",false],["+ rerank","title2",true]];
+function runLiveEval(){
+  const t0=performance.now(),rows=[];
+  for(const [name,v,rr] of LIVE_CONFIGS){
+    let rec=0,mrr=0,ndcg=0;const misses=[];
+    for(const q of QUESTIONS){const gold=new Set(q.gold_peps),ranked=search(q.question,10,v,rr).out.map(([i])=>DOCS[i].p);
+      const pos=ranked.findIndex(p=>gold.has(p));if(pos>=0&&pos<5)rec++;else misses.push(q);if(pos>=0)mrr+=1/(pos+1);
+      let dcg=0;ranked.forEach((p,i)=>{if(gold.has(p))dcg+=1/Math.log2(i+2)});let idcg=0;for(let i=0;i<Math.min(gold.size,10);i++)idcg+=1/Math.log2(i+2);ndcg+=dcg/idcg}
+    const n=QUESTIONS.length;rows.push([name,rec/n,mrr/n,ndcg/n,misses]);
+  }
+  const best=Math.max(...rows.map(r=>r[2]));
+  document.querySelector("#liveeval tbody").innerHTML=rows.map(r=>`<tr${r[2]===best?' style="font-weight:600"':""}><td>${r[0]}</td><td class="num">${r[1].toFixed(3)}</td><td class="num">${r[2].toFixed(3)}</td><td class="num">${r[3].toFixed(3)}</td></tr>`).join("");
+  const last=rows[rows.length-1];
+  document.getElementById("liveinfo").innerHTML=`Scored just now in your browser: ${QUESTIONS.length} questions × ${rows.length} setups in ${Math.round(performance.now()-t0)} ms. Best setup misses ${last[4].length}: `+
+    last[4].slice(0,6).map(q=>`<i>${esc(q.question)}</i> (expected PEP ${q.gold_peps.join("/")})`).join("; ")+(last[4].length>6?"…":"");
+}
+function addTestQuestion(){
+  const q=document.getElementById("tq").value.trim(),g=document.getElementById("tg").value.split(/[ ,]+/).map(Number).filter(Boolean);
+  const msg=document.getElementById("tmsg");
+  if(!q||!g.length){msg.textContent="Enter a question and the PEP number(s) that answer it.";return}
+  const known=new Set(DOCS.map(d=>d.p));if(!g.every(p=>known.has(p))){msg.textContent="That PEP number is not in the index.";return}
+  QUESTIONS.push({id:"user"+QUESTIONS.length,question:q,gold_peps:g});
+  const top=search(q,5,"title2",true).out.map(([i])=>DOCS[i].p),pos=top.findIndex(p=>g.includes(p));
+  msg.textContent=pos>=0?`Found PEP ${top[pos]} at rank ${pos+1}. Table updated with your question.`:`Not in the top 5 (got ${top.join(", ")}). Counted as a miss, table updated.`;
+  document.getElementById("tq").value="";runLiveEval();
 }
 function hl(text,qt){const set=new Set(qt);return esc(text).replace(/[A-Za-z0-9_]+/g,w=>{const t=tok(w)[0];return t&&set.has(t)?`<mark>${w}</mark>`:w})}
 function renderResults(q){
   document.getElementById("answer").innerHTML="";
   if(!q.trim()){document.getElementById("results").innerHTML="";return}
-  const {qt,out}=search(q);
+  const {qt,out}=search(q,8,"title2",true);
   document.getElementById("results").innerHTML=out.length?out.map(([i,sc])=>{const d=DOCS[i];return `<div class="result"><div class="head"><span><b>PEP ${d.p}</b> · ${esc(d.t)}</span><span class="small">${esc(d.s)} · ${esc(d.st)}${d.y?" · "+d.y:""}</span></div><p>${hl(d.x.slice(0,360),qt)}…</p><p class="small"><a href="https://peps.python.org/pep-${String(d.p).padStart(4,"0")}/" target="_blank" rel="noopener">Open PEP ${d.p}</a> · score ${sc.toFixed(2)}</p></div>`}).join(""):`<p class="small">No matches.</p>`;
 }
 let timer;document.getElementById("q").addEventListener("input",e=>{clearTimeout(timer);timer=setTimeout(()=>renderResults(e.target.value),120)});
@@ -369,9 +436,101 @@ function drawSupply(){
 }
 async function loadBench(){const b=await fetch("data/gateway_bench.json").then(r=>r.json());
   document.querySelector("#gbench tbody").innerHTML=b.reliability.map(r=>`<tr><td>${esc(r.policy)}</td><td class="num">${(r.success_rate*100).toFixed(1)}%</td><td class="num">${r.p50_ms} ms</td><td class="num">${r.p95_ms} ms</td><td class="num">$${r.cost_per_1k_usd.toFixed(4)}</td></tr>`).join("")}
+
+// ---------- intent router ----------
+let IR=null;
+const PRIORITY=["HUMAN","REFUND","RETURN","PAUSE","PLAN","CANCEL","ADDRESS","PASSWORD","PAYMENT","TRACK","BILLING"];
+const SIMPLE={REFUND:"refund_request",RETURN:"return_item",TRACK:"track_order",ADDRESS:"change_address",PAYMENT:"update_payment",
+  PAUSE:"pause_subscription",PLAN:"change_plan",PASSWORD:"reset_password",BILLING:"billing_question",HUMAN:"talk_to_human"};
+const CODES={co:"cancel_order",cs:"cancel_subscription",rf:"refund_request",rt:"return_item",tr:"track_order",ad:"change_address",pm:"update_payment",
+  ps:"pause_subscription",pl:"change_plan",pw:"reset_password",bq:"billing_question",hu:"talk_to_human",ot:"other"};
+const estTok=t=>Math.ceil(t.length/4);
+function lev(a,b){   // Damerau-Levenshtein: a swapped pair of letters ("cancle") counts as one edit
+  if(Math.abs(a.length-b.length)>2)return 9;const d=Array.from({length:a.length+1},(_,i)=>Array(b.length+1).fill(0));
+  for(let i=0;i<=a.length;i++)d[i][0]=i;for(let j=0;j<=b.length;j++)d[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){const c=a[i-1]===b[j-1]?0:1;d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);
+    if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}
+  return d[a.length][b.length]}
+let VOCAB=null;
+function normalize(text){
+  let t=text.toLowerCase().replace(/n['’]t\b/g,"nt").replace(/['’]s\b/g,"s").replace(/[^a-z0-9#\s-]/g," ").replace(/-/g," ").replace(/\s+/g," ").trim();
+  const fixes=[];
+  t=t.split(" ").map(w=>{if(w.length<5||VOCAB.has(w)||/\d/.test(w))return w;let best=null,bd=9;
+    for(const v of VOCAB){if(v.length<5)continue;const d=lev(w,v);if(d<bd){bd=d;best=v}}
+    if(best&&bd<=(w.length>=8?2:1)){fixes.push(`${w} → ${best}`);return best}return w}).join(" ");
+  return {t,fixes};
+}
+const has=(t,phrase)=>new RegExp(`(^| )${phrase.replace(/ /g," ")}s?( |$)`).test(t);
+function grams(t){const s=` ${t} `,g=new Map();for(const n of [3,4])for(let i=0;i<=s.length-n;i++){const k=s.slice(i,i+n);g.set(k,(g.get(k)||0)+1)}return g}
+function cos(a,b){let d=0,na=0,nb=0;for(const[k,v]of a){na+=v*v;if(b.has(k))d+=v*b.get(k)}for(const v of b.values())nb+=v*v;return d/Math.sqrt(na*nb||1)}
+function route(text){
+  const {t,fixes}=normalize(text);
+  // drop clauses the customer wants kept: "cancel my order but keep my subscription"
+  const scope=t.replace(/\b(but|and)? ?(keep|not|except|without cancelling|without canceling)\b.*$/,"");
+  const actions=Object.entries(IR.actions).filter(([a,ps])=>ps.some(p=>has(scope,p))).map(([a])=>a);
+  const objects=Object.entries(IR.objects).filter(([o,ps])=>ps.some(p=>has(scope,p))).map(([o])=>o);
+  if(has(scope,"unsubscribe"))objects.push("SUBSCRIPTION");
+  const action=PRIORITY.find(a=>actions.includes(a));
+  let rule=null,specific=false;
+  if(action==="CANCEL"){if(objects.includes("ORDER")&&!objects.includes("SUBSCRIPTION"))rule="cancel_order",specific=true;
+    else if(objects.includes("SUBSCRIPTION")&&!objects.includes("ORDER"))rule="cancel_subscription",specific=true;
+    else if(!objects.length)rule="clarify";else rule=null}
+  else if(action)rule=SIMPLE[action],specific=true;
+  // similarity to labelled examples
+  const g=grams(scope),best={};for(const [ex,intent] of IR.ex){const c=cos(g,ex);if(!(intent in best)||c>best[intent])best[intent]=c}
+  const ranked=Object.entries(best).sort((a,b)=>b[1]-a[1]);const [kIntent,kSim]=ranked[0],margin=kSim-ranked[1][1];
+  const steps=[`normalized: "${t}"`+(fixes.length?` (fixed ${fixes.join(", ")})`:""),
+    `action: ${action||"none"}${actions.length>1?" (also "+actions.filter(a=>a!==action).join(", ")+")":""}; object: ${objects.join(", ")||"none"}`,
+    `rule says: ${rule||"no decision"}; nearest examples say: ${kIntent} (similarity ${kSim.toFixed(2)})`];
+  let intent,stage,tokens=0,prompt=null;
+  if(rule==="clarify"&&!(kSim>=.6&&kIntent.startsWith("cancel_")&&margin>.15)){intent="clarify";stage="clarifying question"}
+  else if(rule&&rule!=="clarify"&&(kIntent===rule||specific&&(kSim<.45||margin<.08)||specific&&action!=="CANCEL"&&objects.length===0&&kIntent!==rule&&kSim<.55)){intent=rule;stage=kIntent===rule?"rules and similarity agree":"specific rule match"}
+  else if(!rule&&kSim>=.5&&margin>=.1){intent=kIntent;stage="similarity match"}
+  else{prompt=`Classify the customer message. Reply with one code: ${Object.entries(CODES).map(([c,v])=>c+"="+v.replace(/_/g," ")).join(", ")}\nMessage: ${text}`;
+    tokens=estTok(prompt)+1;intent="llm";stage="sent to a small LLM (two-letter answer)"}
+  const order=(text.match(/#?\b(\d{4,6})\b/)||[])[1];
+  return {text,t,intent,stage,tokens,prompt,steps,order};
+}
+function reply(r){
+  if(r.intent==="clarify")return `Do you want to cancel <b>an order</b> or <b>your subscription</b>?`;
+  if(r.intent==="llm")return `<span class="small">A small model would return a code like <code>co</code>, mapped to a template reply. Tokens: about ${r.tokens} in, 1 out.</span>`;
+  const it=IR.intents[r.intent];return esc((r.order||!it.reply_noid)?it.reply.replace("{order}",r.order?"#"+r.order:"your order"):it.reply_noid);
+}
+function showRoute(text){
+  if(!text.trim())return;const r=route(text);
+  const label=r.intent==="clarify"?"Needs clarification":r.intent==="llm"?"Unsure: escalate to LLM":IR.intents[r.intent].label;
+  document.getElementById("iout").innerHTML=`<div class="answer"><div class="head" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${esc(label)}</b><span class="small">${esc(r.stage)} · <b>${r.tokens}</b> LLM tokens</span></div>
+   <div style="margin:8px 0">${reply(r)}</div><div class="small">${r.steps.map(esc).join("<br>")}</div>
+   ${r.prompt?`<pre style="white-space:pre-wrap;font:12px var(--mono);background:var(--surface-2);padding:8px;border-radius:6px;margin:8px 0 0">${esc(r.prompt)}</pre>`:""}</div>`;
+}
+async function loadIntent(){
+  const d=await fetch("data/intents.json").then(r=>r.json());
+  IR={...d,ex:d.examples.map(([t,i])=>[grams(normalize.call?t:t),i])};
+  VOCAB=new Set();for(const ps of [...Object.values(d.actions),...Object.values(d.objects)])ps.forEach(p=>p.split(" ").forEach(w=>VOCAB.add(w)));
+  d.examples.forEach(([t])=>t.split(/\W+/).forEach(w=>w&&VOCAB.add(w)));
+  IR.ex=d.examples.map(([t,i])=>[grams(t),i]);
+  const ic=document.getElementById("ichips");
+  ["I need to cancel my subscription","I need to cancel my order","pls cancle my subscribtion","I want to cancel","cancel my order but keep my subscription","Stop charging my card every month","do you ship to Canada?"]
+   .forEach(q=>{const b=document.createElement("button");b.className="qchip";b.textContent=q;b.onclick=()=>{document.getElementById("im").value=q;showRoute(q)};ic.appendChild(b)});
+  // live evaluation
+  let ok=0,zero=0,tok=0;const wrong=[];
+  for(const c of d.tests){const r=route(c.text);if(r.tokens===0)zero++;tok+=r.tokens;
+    const good=r.intent===c.intent||(r.intent==="llm"&&c.intent==="llm");if(good)ok++;else if(r.intent!=="llm")wrong.push(`"${c.text}" → ${r.intent} (expected ${c.intent})`)}
+  const sys="You are a customer support assistant for an online store with subscriptions. Policies: "+"x".repeat(3200);
+  const naive=d.tests.reduce((a,c)=>a+estTok(sys)+estTok(c.text)+150,0);
+  const n=d.tests.length,llmCases=d.tests.filter(c=>route(c.text).intent==="llm").length;
+  document.querySelector("#ieval tbody").innerHTML=
+    `<tr><td>Send every message to an LLM with the full policy prompt, let it write the reply</td><td class="num">depends on model</td><td class="num">0%</td><td class="num">${naive.toLocaleString()}</td></tr>`+
+    `<tr style="font-weight:600"><td>This router</td><td class="num">${ok}/${n} (${(ok/n*100).toFixed(0)}%)</td><td class="num">${(zero/n*100).toFixed(0)}%</td><td class="num">${tok.toLocaleString()}</td></tr>`;
+  document.getElementById("inote").innerHTML=`Scored in your browser just now. ${llmCases} of ${n} messages went to the small LLM, and those count as correct only when the message really needed it. The naive row assumes an 800-token policy prompt and a 150-token generated reply per message, the common pattern for support bots. `+
+    (wrong.length?`Wrong without asking the LLM: ${wrong.map(esc).join("; ")}.`:"No message was answered wrongly without the LLM.")+" The word lists and these test messages were written by the same person, so treat this as a demo score; a real deployment would measure on held-out customer messages.";
+}
+document.getElementById("iroute").onclick=()=>showRoute(document.getElementById("im").value);
+document.getElementById("im").addEventListener("keydown",e=>{if(e.key==="Enter")showRoute(e.target.value)});
+document.getElementById("addq").onclick=addTestQuestion;
 function drawAll(){drawGateway();drawSupply()}
 addEventListener("resize",drawAll);
-loadResearch();loadSupply();loadBench();runGateway();
+loadResearch();loadSupply();loadBench();runGateway();loadIntent();
 </script>
 </body>
 </html>
