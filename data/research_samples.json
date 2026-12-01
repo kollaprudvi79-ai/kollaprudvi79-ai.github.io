@@ -52,11 +52,11 @@
 },
 {
 "node": "retrieve",
-"ms": 707.7
+"ms": 676.2
 },
 {
 "node": "synthesize",
-"ms": 2.5
+"ms": 2.1
 },
 {
 "node": "verify",
@@ -69,27 +69,20 @@
 ]
 },
 {
-"question": "How does the walrus operator work?",
-"answer": "Students should already know how the short-circuit operators and and or work, and what counts as truthy and falsy values [1]. This has the downside that it sort of. suggests that there is a unary * operator that is being combined with unary ~, but it could work [4].",
+"question": "What are positional-only parameters?",
+"answer": "Positional-only parameters would be placed before a / (forward-slash) [1]. The / is used to logically separate the positional-only parameters from the rest of the parameters [1].",
 "support_rate": 1.0,
 "sources": [
 {
 "n": 1,
-"pep": 824,
-"title": "None-coalescing operators",
-"section": "Prerequisites",
-"url": "https://peps.python.org/pep-0824/"
-},
-{
-"n": 4,
-"pep": 465,
-"title": "A dedicated infix operator for matrix multiplication",
-"section": "Choice of operator",
-"url": "https://peps.python.org/pep-0465/"
+"pep": 570,
+"title": "Python Positional-Only Parameters",
+"section": "Positional-Only Parameters",
+"url": "https://peps.python.org/pep-0570/"
 }
 ],
 "plan": [
-"How does the walrus operator work?"
+"What are positional-only parameters?"
 ],
 "trace": [
 {
@@ -98,15 +91,15 @@
 },
 {
 "node": "retrieve",
-"ms": 227.7
+"ms": 224.7
 },
 {
 "node": "synthesize",
-"ms": 0.3
+"ms": 0.2
 },
 {
 "node": "verify",
-"ms": 0.2
+"ms": 0.1
 },
 {
 "node": "finalize",
@@ -144,7 +137,7 @@
 },
 {
 "node": "retrieve",
-"ms": 196.3
+"ms": 218.1
 },
 {
 "node": "synthesize",
@@ -152,7 +145,7 @@
 },
 {
 "node": "verify",
-"ms": 0.7
+"ms": 0.2
 },
 {
 "node": "finalize",
@@ -190,11 +183,11 @@
 },
 {
 "node": "retrieve",
-"ms": 207.8
+"ms": 241.5
 },
 {
 "node": "synthesize",
-"ms": 0.5
+"ms": 0.4
 },
 {
 "node": "verify",
@@ -207,27 +200,27 @@
 ]
 },
 {
-"question": "What is structural pattern matching?",
-"answer": "Full pattern matching differs from this in that there is more variety in structural patterns but only a minimum of binding patterns [1]. This PEP provides the motivation and rationale for 634 (\"Structural Pattern Matching: Specification\") [2].",
+"question": "Why add a matrix multiplication operator?",
+"answer": "This PEP proposes a new binary operator to be used for matrix multiplication, called @ [3]. What we need, though, is an operator that means \"matrix multiplication, as opposed to scalar/elementwise multiplication\" [4].",
 "support_rate": 1.0,
 "sources": [
 {
-"n": 1,
-"pep": 635,
-"title": "Structural Pattern Matching: Motivation and Rationale",
-"section": "Patterns",
-"url": "https://peps.python.org/pep-0635/"
+"n": 3,
+"pep": 465,
+"title": "A dedicated infix operator for matrix multiplication",
+"section": "Abstract",
+"url": "https://peps.python.org/pep-0465/"
 },
 {
-"n": 2,
-"pep": 635,
-"title": "Structural Pattern Matching: Motivation and Rationale",
-"section": "Abstract",
-"url": "https://peps.python.org/pep-0635/"
+"n": 4,
+"pep": 465,
+"title": "A dedicated infix operator for matrix multiplication",
+"section": "Choice of operator",
+"url": "https://peps.python.org/pep-0465/"
 }
 ],
 "plan": [
-"What is structural pattern matching?"
+"Why add a matrix multiplication operator?"
 ],
 "trace": [
 {
@@ -236,15 +229,15 @@
 },
 {
 "node": "retrieve",
-"ms": 204.2
+"ms": 251.5
 },
 {
 "node": "synthesize",
-"ms": 0.4
+"ms": 0.5
 },
 {
 "node": "verify",
-"ms": 0.2
+"ms": 0.1
 },
 {
 "node": "finalize",
@@ -275,7 +268,7 @@
 },
 {
 "node": "retrieve",
-"ms": 204.2
+"ms": 209.1
 },
 {
 "node": "synthesize",

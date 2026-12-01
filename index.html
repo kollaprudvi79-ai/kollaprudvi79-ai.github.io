@@ -263,7 +263,7 @@ async function loadResearch(){
   const [docs,samples,abl]=await Promise.all(["data/peps.json","data/research_samples.json","data/retrieval_ablation.json"].map(u=>fetch(u).then(r=>r.json())));
   DOCS=docs;SAMPLES=samples;
   const df=Object.create(null);
-  DOCS.forEach((d,i)=>{const t=tok(`PEP ${d.p}: ${d.t}. ${d.s}. ${d.x}`);LEN.push(t.length);const tf=Object.create(null);t.forEach(w=>tf[w]=(tf[w]||0)+1);TF.push(tf);
+  DOCS.forEach((d,i)=>{const t=tok(`PEP ${d.p}: ${d.t}. ${d.t}. ${d.s}. ${d.x}`);LEN.push(t.length);const tf=Object.create(null);t.forEach(w=>tf[w]=(tf[w]||0)+1);TF.push(tf);
     for(const w in tf){df[w]=(df[w]||0)+1;(POST[w]=POST[w]||[]).push(i)}});
   AVG=LEN.reduce((a,b)=>a+b,0)/LEN.length;const N=DOCS.length;
   for(const w in df)IDF[w]=Math.log(1+(N-df[w]+.5)/(df[w]+.5));
@@ -305,7 +305,7 @@ function simulate(policy,opt){
   const r=rng(42),N=2000,res=[];const br={a:{f:0,open:-1},b:{f:0,open:-1},c:{f:0,open:-1}};
   for(let i=0;i<N;i++){
     const out=opt.outage&&i>=N/3&&i<2*N/3;const err={a:out?1:opt.fa,b:opt.fb,c:0};
-    let order=policy==="full"?["a","b","c"]:["a"],tries=policy==="direct"?1:(policy==="retry"?3:opt.rt);
+    let order=policy==="full"?["a","b","c"]:["a"],tries=policy==="direct"?1:opt.rt;
     let t=0,ok=false,cost=0;
     for(const p of order){
       if(policy==="full"&&br[p].open>=0&&i-br[p].open<60)continue;   // circuit open: skip, probe after a cooldown of 60 requests
