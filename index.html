@@ -191,6 +191,8 @@ button.run{background:var(--accent);color:#fff;border:0;border-radius:8px;paddin
     <p class="small" style="margin:0 0 8px">57 test questions, each with a known correct PEP. Every setup searches all of them and is graded right now, on this page. Add your own question below and watch the scores change.</p>
     <div class="scroll"><table id="liveeval"><thead><tr><th>Setup</th><th class="num">Recall@5</th><th class="num">MRR@10</th><th class="num">nDCG@10</th></tr></thead><tbody></tbody></table></div>
     <p class="note" id="liveinfo"></p>
+    <details style="margin-top:6px"><summary class="small" style="cursor:pointer">Show every test question with the best setup's top 3</summary>
+    <div class="scroll"><table id="rcases"><thead><tr><th>Question</th><th>Correct PEP</th><th>Top 3 found</th><th class="num">Rank</th></tr></thead><tbody></tbody></table></div></details>
     <div class="row" style="margin-top:8px"><input type="text" id="tq" placeholder="Your test question, e.g. 'string interpolation with an f prefix'" aria-label="Test question">
       <input type="text" id="tg" placeholder="Correct PEP no., e.g. 498" aria-label="Correct PEP number" style="flex:0 0 190px;min-width:0">
       <button class="run" id="addq">Add and re-score</button></div>
@@ -254,6 +256,8 @@ button.run{background:var(--accent);color:#fff;border:0;border-radius:8px;paddin
     <h3 style="margin:22px 0 4px;font-size:17px">Live evaluation on 48 test messages</h3>
     <div class="scroll"><table id="ieval"><thead><tr><th>Approach</th><th class="num">Correct</th><th class="num">Handled with 0 tokens</th><th class="num">LLM tokens, whole set</th></tr></thead><tbody></tbody></table></div>
     <p class="note" id="inote"></p>
+    <details style="margin-top:10px"><summary class="small" style="cursor:pointer">Show every test message and how it was routed</summary>
+    <div class="scroll"><table id="icases"><thead><tr><th>Message</th><th>Expected</th><th>Got</th><th>Decided by</th><th class="num">Tokens</th><th></th></tr></thead><tbody></tbody></table></div></details>
   </div>
 </section>
 
@@ -334,6 +338,8 @@ function runLiveEval(){
   const best=Math.max(...rows.map(r=>r[2]));
   document.querySelector("#liveeval tbody").innerHTML=rows.map(r=>`<tr${r[2]===best?' style="font-weight:600"':""}><td>${r[0]}</td><td class="num">${r[1].toFixed(3)}</td><td class="num">${r[2].toFixed(3)}</td><td class="num">${r[3].toFixed(3)}</td></tr>`).join("");
   const last=rows[rows.length-1];
+  document.querySelector("#rcases tbody").innerHTML=QUESTIONS.map(q=>{const r=search(q.question,10,"title2",true).out.map(([i])=>DOCS[i].p),pos=r.findIndex(p=>q.gold_peps.includes(p));
+    return `<tr><td>${esc(q.question)}</td><td>${q.gold_peps.join(", ")}</td><td>${r.slice(0,3).join(", ")}</td><td class="num" style="color:${pos===0?"var(--good)":pos>=0&&pos<5?"var(--warn)":"var(--bad)"}">${pos>=0?pos+1:"miss"}</td></tr>`}).join("");
   document.getElementById("liveinfo").innerHTML=`Scored just now in your browser: ${QUESTIONS.length} questions × ${rows.length} setups in ${Math.round(performance.now()-t0)} ms. Best setup misses ${last[4].length}: `+
     last[4].slice(0,6).map(q=>`<i>${esc(q.question)}</i> (expected PEP ${q.gold_peps.join("/")})`).join("; ")+(last[4].length>6?"…":"");
 }
@@ -513,9 +519,12 @@ async function loadIntent(){
   ["I need to cancel my subscription","I need to cancel my order","pls cancle my subscribtion","I want to cancel","cancel my order but keep my subscription","Stop charging my card every month","do you ship to Canada?"]
    .forEach(q=>{const b=document.createElement("button");b.className="qchip";b.textContent=q;b.onclick=()=>{document.getElementById("im").value=q;showRoute(q)};ic.appendChild(b)});
   // live evaluation
-  let ok=0,zero=0,tok=0;const wrong=[];
+  let ok=0,zero=0,tok=0;const wrong=[],rowsH=[];
   for(const c of d.tests){const r=route(c.text);if(r.tokens===0)zero++;tok+=r.tokens;
-    const good=r.intent===c.intent||(r.intent==="llm"&&c.intent==="llm");if(good)ok++;else if(r.intent!=="llm")wrong.push(`"${c.text}" → ${r.intent} (expected ${c.intent})`)}
+    const good=r.intent===c.intent;if(good)ok++;else if(r.intent!=="llm")wrong.push(`"${c.text}" → ${r.intent} (expected ${c.intent})`);
+    const mark=good?'<span style="color:var(--good)">✓</span>':r.intent==="llm"?'<span style="color:var(--warn)" title="escalated to LLM">↗</span>':'<span style="color:var(--bad)">✗</span>';
+    rowsH.push(`<tr><td>${esc(c.text)}</td><td>${c.intent}</td><td>${r.intent}</td><td class="small">${esc(r.stage)}</td><td class="num">${r.tokens}</td><td>${mark}</td></tr>`)}
+  document.querySelector("#icases tbody").innerHTML=rowsH.join("");
   const sys="You are a customer support assistant for an online store with subscriptions. Policies: "+"x".repeat(3200);
   const naive=d.tests.reduce((a,c)=>a+estTok(sys)+estTok(c.text)+150,0);
   const n=d.tests.length,llmCases=d.tests.filter(c=>route(c.text).intent==="llm").length;
