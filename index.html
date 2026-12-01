@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prudhvi Kolla | AI Engineer</title>
+<meta name="description" content="AI and data engineer. Live demos of a research agent, an LLM gateway and a supply chain planning agent.">
+<style>
+:root{
+  --bg:#fbfbf9;--surface:#ffffff;--surface-2:#f3f3ef;--text:#17181a;--muted:#5d6168;--faint:#8b8f96;
+  --line:#e3e3de;--accent:#1f6f5c;--accent-2:#2f8f77;--accent-soft:#e3f1ec;--warn:#b45309;--bad:#b42318;--good:#18794e;
+  --s1:#1f6f5c;--s2:#c2410c;--s3:#6d5bd0;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111213;--surface:#18191b;--surface-2:#202124;--text:#ececea;--muted:#a3a7ad;--faint:#7c8087;
+  --line:#2c2e31;--accent:#5cc3a6;--accent-2:#7fd6bd;--accent-soft:#1b2e29;--warn:#f0a35b;--bad:#f2786d;--good:#57c08f;
+  --s1:#5cc3a6;--s2:#f08a4b;--s3:#a99bff;}}
+:root[data-theme="dark"]{
+  --bg:#111213;--surface:#18191b;--surface-2:#202124;--text:#ececea;--muted:#a3a7ad;--faint:#7c8087;
+  --line:#2c2e31;--accent:#5cc3a6;--accent-2:#7fd6bd;--accent-soft:#1b2e29;--warn:#f0a35b;--bad:#f2786d;--good:#57c08f;
+  --s1:#5cc3a6;--s2:#f08a4b;--s3:#a99bff;}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:56px;gap:12px}
+.brand{font-weight:650;letter-spacing:-.01em;color:var(--text)}
+nav a{color:var(--muted);margin-left:18px;font-size:14px}nav a:hover{color:var(--text);text-decoration:none}
+.theme{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:8px;padding:4px 9px;cursor:pointer;font-size:13px;margin-left:14px}
+.hero{padding:72px 0 40px}
+.hero h1{font-size:clamp(32px,5vw,48px);line-height:1.1;letter-spacing:-.025em;margin:0 0 14px;font-weight:700}
+.hero p{font-size:19px;color:var(--muted);max-width:660px;margin:0 0 22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:13px;color:var(--muted)}
+.btns{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
+.btn{display:inline-block;border-radius:8px;padding:9px 16px;font-weight:560;font-size:15px;border:1px solid var(--line);color:var(--text);background:var(--surface)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-theme="dark"] .btn.primary{color:#0d1513}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary{color:#0d1513}}
+.btn:hover{text-decoration:none;filter:brightness(1.05)}
+section{padding:44px 0;border-top:1px solid var(--line)}
+h2{font-size:26px;letter-spacing:-.015em;margin:0 0 6px}
+.lede{color:var(--muted);margin:0 0 24px;max-width:720px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.card h3{margin:0 0 6px;font-size:18px}
+.card p{margin:0 0 12px;color:var(--muted);font-size:15px}
+.stat{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0 12px}
+.stat b{display:block;font-size:22px;letter-spacing:-.01em;color:var(--text)}
+.stat span{font-size:12px;color:var(--faint);text-transform:uppercase;letter-spacing:.04em}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tag{font:12px var(--mono);background:var(--surface-2);border-radius:5px;padding:2px 7px;color:var(--muted)}
+.links a{font-size:14px;margin-right:14px}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:22px;overflow-x:auto}
+.tab{background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;font:inherit;font-size:15px;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--text);border-color:var(--accent);font-weight:600}
+.panel{display:none}.panel.on{display:block}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=text]{flex:1;min-width:220px;font:inherit;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text)}
+input[type=text]:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+.small{font-size:13px;color:var(--faint)}
+.qchip{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;padding:5px 11px;font-size:13px;cursor:pointer}
+.qchip:hover{border-color:var(--accent);color:var(--text)}
+.result{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:12px 14px;margin-top:10px}
+.result .head{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.result .head b{color:var(--text)}
+.result p{margin:6px 0 0;font-size:14px;color:var(--muted)}
+mark{background:var(--accent-soft);color:var(--text);border-radius:3px;padding:0 2px}
+.answer{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;padding:14px 16px;margin-top:14px;font-size:15px}
+.cite{font:12px var(--mono);color:var(--accent);vertical-align:super}
+.pipeline{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.node{font:12px var(--mono);border:1px solid var(--line);border-radius:6px;padding:3px 8px;background:var(--surface-2)}
+.ctrl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:16px}
+.ctrl label{font-size:13px;color:var(--muted);display:block}
+.ctrl input[type=range]{width:100%;accent-color:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--faint);font-weight:560;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.chart{width:100%;height:auto;display:block;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:8px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:760px){.two{grid-template-columns:1fr}nav{display:none}}
+.email{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px;font-size:14px}
+.email .from{font:12px var(--mono);color:var(--faint)}
+.email .subj{font-weight:600;margin:2px 0 4px}
+.email .body{color:var(--muted)}
+.outcome{margin-top:8px;font-size:13px;padding:6px 10px;border-radius:6px;background:var(--surface-2)}
+.outcome.ok{color:var(--good)}.outcome.review{color:var(--warn)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;padding:7px 0 7px 34px;position:relative;border-bottom:1px dashed var(--line);font-size:14px}
+.steps li:before{content:counter(s);position:absolute;left:0;top:7px;width:22px;height:22px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:12px;display:grid;place-items:center;font-weight:600}
+.steps code{font:13px var(--mono)}
+.note{font-size:13px;color:var(--faint);margin-top:10px}
+footer{padding:36px 0 60px;color:var(--faint);font-size:14px;border-top:1px solid var(--line)}
+button.run{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 16px;font:inherit;font-weight:560;cursor:pointer}
+:root[data-theme="dark"] button.run{color:#0d1513}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) button.run{color:#0d1513}}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#">Prudhvi Kolla</a>
+  <div class="row" style="gap:0">
+    <nav><a href="#projects">Projects</a><a href="#demos">Live demos</a><a href="#skills">Skills</a><a href="https://github.com/kollaprudvi79-ai">GitHub</a></nav>
+    <button class="theme" id="theme" aria-label="Toggle theme">◐</button>
+  </div>
+</div></header>
+
+<main class="wrap">
+<div class="hero">
+  <h1>AI engineer building LLM systems that hold up on real data.</h1>
+  <p>I build retrieval and agent systems with the parts that make them trustworthy: evaluation, guardrails, observability, and the data pipelines underneath. Houston, TX.</p>
+  <div class="chips">
+    <span class="chip">RAG and hybrid search</span><span class="chip">Tool-calling agents</span><span class="chip">LLM evals</span>
+    <span class="chip">LLM platform</span><span class="chip">Data engineering</span><span class="chip">MS Data Science</span>
+  </div>
+  <div class="btns">
+    <a class="btn primary" href="#demos">Try the live demos</a>
+    <a class="btn" href="https://github.com/kollaprudvi79-ai">GitHub</a>
+    <a class="btn" href="https://www.linkedin.com/in/prudhvi-kolla">LinkedIn</a>
+  </div>
+</div>
+
+<section id="projects">
+  <h2>Projects</h2>
+  <p class="lede">Each project ships with tests, an evaluation and the numbers it produced, including the parts that did not work.</p>
+  <div class="grid">
+    <div class="card">
+      <h3>Deep research agent</h3>
+      <p>Plan-and-execute agent over 750 Python design documents. Hybrid search, reranking, and answers whose every sentence is checked against the passage it cites. Also served as an MCP server.</p>
+      <div class="stat"><div><b>94.7%</b><span>recall@5</span></div><div><b>0.860</b><span>MRR, up from 0.745</span></div><div><b>57</b><span>labelled questions</span></div></div>
+      <div class="tags"><span class="tag">LangGraph</span><span class="tag">BM25</span><span class="tag">RRF</span><span class="tag">MCP</span></div>
+      <div class="links"><a href="#demos" data-open="research">Live demo</a><a href="https://github.com/kollaprudvi79-ai/deep-research-agent">Code</a></div>
+    </div>
+    <div class="card">
+      <h3>LLM gateway</h3>
+      <p>OpenAI-compatible gateway: cost and latency routing, retries, fallbacks, circuit breakers, per-team limits and budgets, caching and PII redaction.</p>
+      <div class="stat"><div><b>100%</b><span>success in an outage</span></div><div><b>56.8%</b><span>calling one provider</span></div></div>
+      <div class="tags"><span class="tag">FastAPI</span><span class="tag">httpx</span><span class="tag">Prometheus</span><span class="tag">Docker</span></div>
+      <div class="links"><a href="#demos" data-open="gateway">Live demo</a><a href="https://github.com/kollaprudvi79-ai/llm-gateway">Code</a></div>
+    </div>
+    <div class="card">
+      <h3>Supply chain planning agent</h3>
+      <p>Reads supplier emails, updates the network model, re-plans production and transfers with a linear program, simulates the plan and submits orders behind guardrails.</p>
+      <div class="stat"><div><b>22%</b><span>lower cost vs min-max</span></div><div><b>90.8%</b><span>fill rate vs 75.0%</span></div></div>
+      <div class="tags"><span class="tag">Tool calling</span><span class="tag">SciPy HiGHS</span><span class="tag">Monte Carlo</span><span class="tag">Tracing</span></div>
+      <div class="links"><a href="#demos" data-open="supply">Live demo</a><a href="https://github.com/kollaprudvi79-ai/supply-chain-planning-agent">Code</a></div>
+    </div>
+    <div class="card">
+      <h3>Clinical trial operations dashboard</h3>
+      <p>Power BI report on a star schema with five pages: enrollment, site performance, visit and form completion, queries, and safety. Plus a live page fed by the ClinicalTrials.gov registry.</p>
+      <div class="tags"><span class="tag">Power BI</span><span class="tag">DAX</span><span class="tag">GitHub Actions</span></div>
+      <div class="links"><a href="https://kollaprudvi79-ai.github.io/clinical-trial-operations-dashboard/live-clinical.html">Live dashboard</a><a href="https://github.com/kollaprudvi79-ai/clinical-trial-operations-dashboard">Code</a></div>
+    </div>
+    <div class="card">
+      <h3>eFarm</h3>
+      <p>Marketplace for farmland leasing and direct produce sales, with a multilingual AI farming assistant that searches live listings and drafts lease agreements.</p>
+      <div class="tags"><span class="tag">FastAPI</span><span class="tag">Postgres</span><span class="tag">LLM tools</span></div>
+      <div class="links"><a href="https://github.com/kollaprudvi79-ai/efarm-ai-marketplace">Code</a></div>
+    </div>
+  </div>
+</section>
+
+<section id="demos">
+  <h2>Live demos</h2>
+  <p class="lede">These run in your browser. Nothing to install, no sign-in.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-tab="research">Research agent</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="gateway">Gateway outage simulator</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="supply">Planning agent run</button>
+  </div>
+
+  <!-- research -->
+  <div class="panel on" id="p-research">
+    <div class="row"><input type="text" id="q" placeholder="Search the Python PEPs, e.g. 'assign a variable inside an expression'" aria-label="Search query"></div>
+    <p class="small" id="idxinfo">Loading index…</p>
+    <div class="row" id="qchips"></div>
+    <div id="answer"></div>
+    <div id="results"></div>
+    <p class="note">Search here runs BM25 with document-title headers in JavaScript over the opening sections of every PEP. The full system adds dense retrieval, reranking and a LangGraph agent. The sample questions show answers that system produced, with its node trace.</p>
+    <h3 style="margin:26px 0 8px;font-size:17px">What each retrieval technique added</h3>
+    <div class="scroll"><table id="ablation"><thead><tr><th>Configuration</th><th class="num">Recall@5</th><th class="num">MRR@10</th><th class="num">nDCG@10</th></tr></thead><tbody></tbody></table></div>
+  </div>
+
+  <!-- gateway -->
+  <div class="panel" id="p-gateway">
+    <p style="margin-top:0">2,000 requests go to three setups at once. Drag the sliders, then run. The cheapest provider can be knocked out completely for the middle third of traffic.</p>
+    <div class="ctrl">
+      <div><label>Cheapest provider error rate: <b id="v-fa">15%</b></label><input type="range" id="fa" min="0" max="60" value="15"></div>
+      <div><label>Backup provider error rate: <b id="v-fb">10%</b></label><input type="range" id="fb" min="0" max="60" value="10"></div>
+      <div><label>Retries per provider: <b id="v-rt">2</b></label><input type="range" id="rt" min="1" max="4" value="2"></div>
+      <div><label><input type="checkbox" id="outage" checked> Full outage in the middle third</label><br><button class="run" id="runsim" style="margin-top:8px">Run simulation</button></div>
+    </div>
+    <div class="legend"><span><i class="swatch" style="background:var(--s2)"></i>Direct to one provider</span><span><i class="swatch" style="background:var(--s3)"></i>Retries only</span><span><i class="swatch" style="background:var(--s1)"></i>Full gateway (retries, fallback, circuit breaker)</span></div>
+    <svg class="chart" id="gchart" viewBox="0 0 900 300" role="img" aria-label="Rolling success rate over the run"></svg>
+    <div class="scroll" style="margin-top:14px"><table id="gtable"><thead><tr><th>Setup</th><th class="num">Success</th><th class="num">p50</th><th class="num">p95</th><th class="num">Cost / 1k req</th></tr></thead><tbody></tbody></table></div>
+    <p class="note">This page reimplements the gateway's routing logic in JavaScript with simulated providers, for illustration. The measured numbers from the Python benchmark (same setup, defaults) are below.</p>
+    <div class="scroll"><table id="gbench"><thead><tr><th>Setup (Python benchmark)</th><th class="num">Success</th><th class="num">p50</th><th class="num">p95</th><th class="num">Cost / 1k req</th></tr></thead><tbody></tbody></table></div>
+  </div>
+
+  <!-- supply -->
+  <div class="panel" id="p-supply">
+    <p style="margin-top:0">One morning's planning cycle, replayed step by step from a recorded run of the agent.</p>
+    <div class="two">
+      <div>
+        <h3 style="font-size:16px;margin:0 0 10px">1. Supplier inbox, as the agent read it</h3>
+        <div id="emails"></div>
+      </div>
+      <div>
+        <h3 style="font-size:16px;margin:0 0 10px">2. Tool calls the agent made</h3>
+        <ol class="steps" id="steps"></ol>
+        <h3 style="font-size:16px;margin:20px 0 10px">3. Simulated outcome, 20 demand scenarios</h3>
+        <svg class="chart" id="schart" viewBox="0 0 440 220" role="img" aria-label="Fill rate and cost by policy"></svg>
+        <p class="note" id="evalnote"></p>
+      </div>
+    </div>
+    <h3 style="font-size:16px;margin:22px 0 10px">4. Orders submitted</h3>
+    <div class="scroll"><table id="plan"><thead><tr><th>Type</th><th>SKU</th><th>From</th><th>To</th><th class="num">Units</th><th class="num">Arrives (day)</th><th class="num">Cost</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<section id="skills">
+  <h2>Skills</h2>
+  <div class="grid">
+    <div class="card"><h3>LLMs and agents</h3><p>OpenAI and Anthropic APIs, LangGraph, RAG, embeddings and rerankers, MCP, Amazon Bedrock, evaluation, tracing.</p></div>
+    <div class="card"><h3>Data</h3><p>Python, SQL, PySpark, Airflow, dbt, Snowflake, Redshift, PostgreSQL, SQL Server, Power BI, Tableau.</p></div>
+    <div class="card"><h3>Platform</h3><p>AWS, Azure, Google Cloud, Docker, Kubernetes, CI/CD, FastAPI, C# and .NET.</p></div>
+  </div>
+  <p class="note">Certifications: AWS Machine Learning Engineer, Solutions Architect, Data Engineer and Developer (Associate); Azure Solutions Architect Expert.</p>
+</section>
+</main>
+
+<footer><div class="wrap">Prudhvi Kolla · <a href="https://github.com/kollaprudvi79-ai">GitHub</a> · <a href="https://www.linkedin.com/in/prudhvi-kolla">LinkedIn</a></div></footer>
+
+<script>
+// ---------- theme ----------
+(()=>{const r=document.documentElement,k="theme";try{const s=localStorage.getItem(k);if(s)r.dataset.theme=s}catch(e){}
+document.getElementById("theme").onclick=()=>{const dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
+r.dataset.theme=dark?"light":"dark";try{localStorage.setItem(k,r.dataset.theme)}catch(e){};drawAll()}})();
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt$=n=>"$"+Math.round(n).toLocaleString();
+
+// ---------- tabs ----------
+function openTab(name){document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.tab===name));
+document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id==="p-"+name));drawAll()}
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>openTab(t.dataset.tab));
+document.querySelectorAll("[data-open]").forEach(a=>a.addEventListener("click",()=>openTab(a.dataset.open)));
+
+// ---------- research: BM25 in the browser ----------
+const STOP=new Set("a an and are as at be but by can could do does for from has have how i if in into is it its of on or so that the their there these this to was we were what when where which who why will with you your should would may might python pep proposal proposals add added adds".split(" "));
+const tok=s=>(s.toLowerCase().match(/[a-z0-9_]+/g)||[]).filter(t=>!STOP.has(t)).map(t=>t.length>4&&t.endsWith("s")&&!t.endsWith("ss")?t.slice(0,-1):t);
+let DOCS=[],TF=[],LEN=[],AVG=0,IDF=Object.create(null),POST=Object.create(null),SAMPLES=[];
+async function loadResearch(){
+  const [docs,samples,abl]=await Promise.all(["data/peps.json","data/research_samples.json","data/retrieval_ablation.json"].map(u=>fetch(u).then(r=>r.json())));
+  DOCS=docs;SAMPLES=samples;
+  const df=Object.create(null);
+  DOCS.forEach((d,i)=>{const t=tok(`PEP ${d.p}: ${d.t}. ${d.s}. ${d.x}`);LEN.push(t.length);const tf=Object.create(null);t.forEach(w=>tf[w]=(tf[w]||0)+1);TF.push(tf);
+    for(const w in tf){df[w]=(df[w]||0)+1;(POST[w]=POST[w]||[]).push(i)}});
+  AVG=LEN.reduce((a,b)=>a+b,0)/LEN.length;const N=DOCS.length;
+  for(const w in df)IDF[w]=Math.log(1+(N-df[w]+.5)/(df[w]+.5));
+  document.getElementById("idxinfo").textContent=`${new Set(DOCS.map(d=>d.p)).size} PEPs, ${N.toLocaleString()} passages indexed in your browser. Or try a sample question:`;
+  const qc=document.getElementById("qchips");
+  SAMPLES.forEach((s,i)=>{const b=document.createElement("button");b.className="qchip";b.textContent=s.question;b.onclick=()=>showSample(i);qc.appendChild(b)});
+  const tb=document.querySelector("#ablation tbody");
+  abl.forEach((r,i)=>tb.insertAdjacentHTML("beforeend",`<tr${i===abl.length-1?' style="font-weight:600"':""}><td>${esc(r.config)}</td><td class="num">${r["recall@5"].toFixed(3)}</td><td class="num">${r["mrr@10"].toFixed(3)}</td><td class="num">${r["ndcg@10"].toFixed(3)}</td></tr>`));
+}
+function search(q,k=8){
+  const qt=[...new Set(tok(q))],s=new Float64Array(DOCS.length);
+  qt.forEach(w=>{const idf=IDF[w];if(!idf)return;POST[w].forEach(i=>{const f=TF[i][w];s[i]+=idf*f*2.5/(f+1.5*(.25+.75*LEN[i]/AVG))})});
+  const idx=[...s.keys()].filter(i=>s[i]>0).sort((a,b)=>s[b]-s[a]);
+  const seen=new Set(),out=[];for(const i of idx){if(seen.has(DOCS[i].p))continue;seen.add(DOCS[i].p);out.push([i,s[i]]);if(out.length>=k)break}
+  return {qt,out};
+}
+function hl(text,qt){const set=new Set(qt);return esc(text).replace(/[A-Za-z0-9_]+/g,w=>{const t=tok(w)[0];return t&&set.has(t)?`<mark>${w}</mark>`:w})}
+function renderResults(q){
+  document.getElementById("answer").innerHTML="";
+  if(!q.trim()){document.getElementById("results").innerHTML="";return}
+  const {qt,out}=search(q);
+  document.getElementById("results").innerHTML=out.length?out.map(([i,sc])=>{const d=DOCS[i];return `<div class="result"><div class="head"><span><b>PEP ${d.p}</b> · ${esc(d.t)}</span><span class="small">${esc(d.s)} · ${esc(d.st)}${d.y?" · "+d.y:""}</span></div><p>${hl(d.x.slice(0,360),qt)}…</p><p class="small"><a href="https://peps.python.org/pep-${String(d.p).padStart(4,"0")}/" target="_blank" rel="noopener">Open PEP ${d.p}</a> · score ${sc.toFixed(2)}</p></div>`}).join(""):`<p class="small">No matches.</p>`;
+}
+let timer;document.getElementById("q").addEventListener("input",e=>{clearTimeout(timer);timer=setTimeout(()=>renderResults(e.target.value),120)});
+function showSample(i){
+  const s=SAMPLES[i];document.getElementById("q").value=s.question;renderResults(s.question);
+  const ans=esc(s.answer).replace(/\[(\d+)\]/g,'<span class="cite">[$1]</span>');
+  document.getElementById("answer").innerHTML=`<div class="answer"><div class="small" style="margin-bottom:6px">Agent answer · plan: ${s.plan.map(esc).join(" | ")}</div>${ans}
+  <div class="pipeline">${s.trace.map(t=>`<span class="node">${t.node} ${t.ms}ms</span>`).join("→")}</div>
+  <div class="small">${s.sources.map(c=>`[${c.n}] <a href="${c.url}" target="_blank" rel="noopener">PEP ${c.pep}: ${esc(c.title)}</a> / ${esc(c.section)}`).join("<br>")}</div>
+  <div class="small" style="margin-top:6px">Support rate ${(s.support_rate*100).toFixed(0)}% (every sentence checked against its cited passage). Offline mode, extractive writer.</div></div>`;
+}
+
+// ---------- gateway simulator ----------
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gauss(r,m,s){const u=1-r(),v=r();return Math.max(1,m+s*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v))}
+const PROV={a:{lat:80,jit:25,in:.15,out:.6},b:{lat:110,jit:30,in:.25,out:1},c:{lat:250,jit:60,in:3,out:15}};
+function simulate(policy,opt){
+  const r=rng(42),N=2000,res=[];const br={a:{f:0,open:-1},b:{f:0,open:-1},c:{f:0,open:-1}};
+  for(let i=0;i<N;i++){
+    const out=opt.outage&&i>=N/3&&i<2*N/3;const err={a:out?1:opt.fa,b:opt.fb,c:0};
+    let order=policy==="full"?["a","b","c"]:["a"],tries=policy==="direct"?1:(policy==="retry"?3:opt.rt);
+    let t=0,ok=false,cost=0;
+    for(const p of order){
+      if(policy==="full"&&br[p].open>=0&&i-br[p].open<60)continue;   // circuit open: skip, probe after a cooldown of 60 requests
+      for(let k=0;k<tries;k++){
+        t+=gauss(r,PROV[p].lat,PROV[p].jit);
+        if(r()<err[p]){br[p].f++;if(br[p].f>=5)br[p].open=i;if(k+1<tries)t+=50*2**k;continue}
+        br[p].f=0;br[p].open=-1;ok=true;cost=(110*PROV[p].in+12*PROV[p].out)/1e6;break}
+      if(ok)break}
+    res.push({ok,t,cost})}
+  return res;
+}
+function q(a,p){const s=[...a].sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.floor(p*s.length))]}
+let GRES=null;
+function runGateway(){
+  const opt={fa:+fa.value/100,fb:+fb.value/100,rt:+rt.value,outage:outage.checked};
+  GRES={direct:simulate("direct",opt),retry:simulate("retry",opt),full:simulate("full",opt)};
+  const names={direct:"Direct to one provider",retry:"Retries only",full:"Full gateway"};
+  document.querySelector("#gtable tbody").innerHTML=Object.entries(GRES).map(([k,v])=>{const okk=v.filter(x=>x.ok),lat=okk.map(x=>x.t);
+    return `<tr><td>${names[k]}</td><td class="num"><b>${(okk.length/v.length*100).toFixed(1)}%</b></td><td class="num">${Math.round(q(lat,.5))} ms</td><td class="num">${Math.round(q(lat,.95))} ms</td><td class="num">$${(1000*okk.reduce((a,b)=>a+b.cost,0)/Math.max(okk.length,1)).toFixed(4)}</td></tr>`}).join("");
+  drawGateway();
+}
+function drawGateway(){
+  const svg=document.getElementById("gchart");if(!GRES||!svg.getBoundingClientRect().width)return;
+  const W=900,H=300,L=44,R=12,T=14,B=30,win=100,cols={direct:css("--s2"),retry:css("--s3"),full:css("--s1")};
+  let h=`<g stroke="${css("--line")}" font-size="11" fill="${css("--faint")}">`;
+  [0,.25,.5,.75,1].forEach(v=>{const y=T+(1-v)*(H-T-B);h+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text x="${L-6}" y="${y+4}" text-anchor="end" stroke="none">${v*100}%</text>`});
+  if(outage.checked){const x1=L+(W-L-R)/3,x2=L+2*(W-L-R)/3;h+=`<rect x="${x1}" y="${T}" width="${x2-x1}" height="${H-T-B}" fill="${css("--bad")}" opacity=".07" stroke="none"/><text x="${(x1+x2)/2}" y="${T+14}" text-anchor="middle" stroke="none" fill="${css("--bad")}">cheapest provider down</text>`}
+  h+=`<text x="${L}" y="${H-8}" stroke="none">request 0</text><text x="${W-R}" y="${H-8}" text-anchor="end" stroke="none">request 2,000</text></g>`;
+  for(const [k,v] of Object.entries(GRES)){let pts=[];for(let i=win;i<=v.length;i+=10){const s=v.slice(i-win,i).filter(x=>x.ok).length/win;pts.push(`${(L+(i/v.length)*(W-L-R)).toFixed(1)},${(T+(1-s)*(H-T-B)).toFixed(1)}`)}
+    h+=`<polyline fill="none" stroke="${cols[k]}" stroke-width="${k==="full"?2.6:1.8}" points="${pts.join(" ")}"/>`}
+  svg.innerHTML=h+`<text x="${L+4}" y="${H-B-6}" font-size="11" fill="${css("--faint")}">rolling success rate, last 100 requests</text>`;
+}
+["fa","fb","rt"].forEach(id=>{const el=document.getElementById(id);el.oninput=()=>{document.getElementById("v-"+id).textContent=id==="rt"?el.value:el.value+"%"}});
+document.getElementById("runsim").onclick=runGateway;
+
+// ---------- supply chain run ----------
+let SUP=null;
+async function loadSupply(){
+  SUP=await fetch("data/supply_run.json").then(r=>r.json());
+  const byId={};SUP.updates.forEach(u=>byId[u.email_id]=u);
+  document.getElementById("emails").innerHTML=SUP.inbox.map(e=>{const u=byId[e.id],rev=u&&u.update.needs_human_review;
+    const f=u?Object.entries(u.update).filter(([k,v])=>v!==null&&v!==false&&k!=="needs_human_review").map(([k,v])=>`${k}=${v}`).join(", "):"";
+    return `<div class="email"><div class="from">${esc(e.from)}</div><div class="subj">${esc(e.subject)}</div><div class="body">${esc(e.body)}</div>
+    <div class="outcome ${rev?"review":"ok"}">${rev?"Ambiguous: sent to a human, plan unchanged":"Extracted: "+esc(f)+"<br>Applied: "+esc(u.change)}</div></div>`}).join("");
+  document.getElementById("steps").innerHTML=SUP.steps.map(s=>`<li><code>${s.tool}</code>${Object.keys(s.args).length?` <span class="small">${esc(JSON.stringify(s.args))}</span>`:""}</li>`).join("")+`<li>Summary: ${esc(SUP.final)}</li>`;
+  const tb=document.querySelector("#plan tbody");
+  tb.innerHTML=SUP.plan.lines.map(l=>`<tr><td>${l.kind}</td><td>${l.sku}</td><td>${l.source}</td><td>${l.destination}</td><td class="num">${l.quantity.toLocaleString()}</td><td class="num">${l.arrival_day}</td><td class="num">${fmt$(l.quantity*(l.unit_cost+l.freight_per_unit))}</td></tr>`).join("")
+   +`<tr style="font-weight:600"><td colspan="6">Total, status: submitted</td><td class="num">${fmt$(SUP.plan.total_cost)}</td></tr>`;
+  const ev=SUP.eval;document.getElementById("evalnote").textContent=`Across 10 seeded networks: agent ${(ev.agent_fill_rate*100).toFixed(1)}% fill rate at ${fmt$(ev.agent_cost)} vs min-max ${(ev.min_max_fill_rate*100).toFixed(1)}% at ${fmt$(ev.min_max_cost)}, ${(ev.cost_saving_vs_min_max*100).toFixed(0)}% lower total cost.`;
+  drawSupply();
+}
+function drawSupply(){
+  const svg=document.getElementById("schart");if(!SUP||!svg.getBoundingClientRect().width)return;
+  const s=SUP.simulation,rows=[["Agent plan",s.plan,css("--s1")],["Min-max rule",s.baseline_min_max,css("--s3")],["Do nothing",s.do_nothing,css("--s2")]];
+  const W=440,L=96,bw=(W-L-60);let h=`<g font-size="12" fill="${css("--muted")}"><text x="${L}" y="16">Fill rate</text><text x="${L}" y="122">Total cost (orders + holding + lost sales)</text>`;
+  const maxc=Math.max(...rows.map(r=>r[1].total_cost));
+  rows.forEach(([n,v,c],i)=>{const y1=26+i*26,y2=132+i*26;
+    h+=`<text x="${L-8}" y="${y1+13}" text-anchor="end">${n}</text><rect x="${L}" y="${y1}" width="${bw*v.fill_rate}" height="18" rx="3" fill="${c}"/><text x="${L+bw*v.fill_rate+6}" y="${y1+13}" fill="${css("--text")}">${(v.fill_rate*100).toFixed(1)}%</text>`;
+    h+=`<text x="${L-8}" y="${y2+13}" text-anchor="end">${n}</text><rect x="${L}" y="${y2}" width="${bw*v.total_cost/maxc}" height="18" rx="3" fill="${c}"/><text x="${L+bw*v.total_cost/maxc+6}" y="${y2+13}" fill="${css("--text")}">${fmt$(v.total_cost/1000)}k</text>`});
+  svg.innerHTML=h+"</g>";
+}
+async function loadBench(){const b=await fetch("data/gateway_bench.json").then(r=>r.json());
+  document.querySelector("#gbench tbody").innerHTML=b.reliability.map(r=>`<tr><td>${esc(r.policy)}</td><td class="num">${(r.success_rate*100).toFixed(1)}%</td><td class="num">${r.p50_ms} ms</td><td class="num">${r.p95_ms} ms</td><td class="num">$${r.cost_per_1k_usd.toFixed(4)}</td></tr>`).join("")}
+function drawAll(){drawGateway();drawSupply()}
+addEventListener("resize",drawAll);
+loadResearch();loadSupply();loadBench();runGateway();
+</script>
+</body>
+</html>

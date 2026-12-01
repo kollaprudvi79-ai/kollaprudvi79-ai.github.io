@@ -1,0 +1,294 @@
+[
+{
+"question": "Compare postponed evaluation of annotations and deferred evaluation using descriptors",
+"answer": "Static type checkers will see no difference in behavior, whereas tools using annotations at runtime will have to perform postponed evaluation [6]. Annotations can only use names present in the module scope as postponed evaluation using local names is not reliable (with the sole exception of class-level names resolved by typing.get_type_hints()) [6]. With postponed evaluation, this would require keeping a reference to the frame in which an annotation got created [5]. As for globals, the module where the annotation was defined is the correct context for postponed evaluation [7]. During the early days of discussion around 563, in a November 2017 thread in comp.lang.python-dev, the idea of using code to delay the evaluation of annotations was briefly discussed [4]. To turn the string into the real value MyType, the user would need to evaluate the string using eval, inspect.get_annotations, or typing.get_type_hints [1].",
+"support_rate": 1.0,
+"sources": [
+{
+"n": 1,
+"pep": 649,
+"title": "Deferred Evaluation Of Annotations Using Descriptors",
+"section": "Comparison Of Annotation Semantics",
+"url": "https://peps.python.org/pep-0649/"
+},
+{
+"n": 4,
+"pep": 649,
+"title": "Deferred Evaluation Of Annotations Using Descriptors",
+"section": "Mistaken Rejection Of This Approach In November 2017",
+"url": "https://peps.python.org/pep-0649/"
+},
+{
+"n": 5,
+"pep": 563,
+"title": "Postponed Evaluation of Annotations",
+"section": "Keeping the ability to use function local state when defining annotations",
+"url": "https://peps.python.org/pep-0563/"
+},
+{
+"n": 6,
+"pep": 563,
+"title": "Postponed Evaluation of Annotations",
+"section": "Implementation",
+"url": "https://peps.python.org/pep-0563/"
+},
+{
+"n": 7,
+"pep": 563,
+"title": "Postponed Evaluation of Annotations",
+"section": "Resolving Type Hints at Runtime",
+"url": "https://peps.python.org/pep-0563/"
+}
+],
+"plan": [
+"Compare postponed evaluation of annotations and deferred evaluation using descriptors",
+"postponed evaluation of annotations",
+"deferred evaluation using descriptors"
+],
+"trace": [
+{
+"node": "plan",
+"ms": 0.2
+},
+{
+"node": "retrieve",
+"ms": 707.7
+},
+{
+"node": "synthesize",
+"ms": 2.5
+},
+{
+"node": "verify",
+"ms": 0.4
+},
+{
+"node": "finalize",
+"ms": 0.0
+}
+]
+},
+{
+"question": "How does the walrus operator work?",
+"answer": "Students should already know how the short-circuit operators and and or work, and what counts as truthy and falsy values [1]. This has the downside that it sort of. suggests that there is a unary * operator that is being combined with unary ~, but it could work [4].",
+"support_rate": 1.0,
+"sources": [
+{
+"n": 1,
+"pep": 824,
+"title": "None-coalescing operators",
+"section": "Prerequisites",
+"url": "https://peps.python.org/pep-0824/"
+},
+{
+"n": 4,
+"pep": 465,
+"title": "A dedicated infix operator for matrix multiplication",
+"section": "Choice of operator",
+"url": "https://peps.python.org/pep-0465/"
+}
+],
+"plan": [
+"How does the walrus operator work?"
+],
+"trace": [
+{
+"node": "plan",
+"ms": 0.2
+},
+{
+"node": "retrieve",
+"ms": 227.7
+},
+{
+"node": "synthesize",
+"ms": 0.3
+},
+{
+"node": "verify",
+"ms": 0.2
+},
+{
+"node": "finalize",
+"ms": 0.0
+}
+]
+},
+{
+"question": "Why make the global interpreter lock optional?",
+"answer": "This PEP proposes adding a build configuration (--disable-gil) to CPython to let it run Python code without the global interpreter lock and with the necessary changes needed to make the interpreter thread-safe [1]. Allen Goodman, author of `CellProfiler`_ and staff engineer at Prescient Design and Genentech, describes how the GIL makes biological methods research more difficult in Python: Issues with Python's global interpreter lock are a frequent source of frustration throughout biological methods research [2].",
+"support_rate": 1.0,
+"sources": [
+{
+"n": 1,
+"pep": 703,
+"title": "Making the Global Interpreter Lock Optional in CPython",
+"section": "Abstract",
+"url": "https://peps.python.org/pep-0703/"
+},
+{
+"n": 2,
+"pep": 703,
+"title": "Making the Global Interpreter Lock Optional in CPython",
+"section": "The GIL Makes Many Types of Parallelism Difficult to Express",
+"url": "https://peps.python.org/pep-0703/"
+}
+],
+"plan": [
+"Why make the global interpreter lock optional?"
+],
+"trace": [
+{
+"node": "plan",
+"ms": 0.0
+},
+{
+"node": "retrieve",
+"ms": 196.3
+},
+{
+"node": "synthesize",
+"ms": 0.3
+},
+{
+"node": "verify",
+"ms": 0.7
+},
+{
+"node": "finalize",
+"ms": 0.0
+}
+]
+},
+{
+"question": "How do I type a dictionary with a fixed set of keys?",
+"answer": "This PEP proposes a type constructor typing.TypedDict to support the use case where a dictionary object has a specific set of string keys, each with a value of a specific type [1]. A TypedDict type represents dictionary objects with a specific set of string keys, and with specific value types for each valid key [3].",
+"support_rate": 1.0,
+"sources": [
+{
+"n": 1,
+"pep": 589,
+"title": "TypedDict: Type Hints for Dictionaries with a Fixed Set of Keys",
+"section": "Abstract",
+"url": "https://peps.python.org/pep-0589/"
+},
+{
+"n": 3,
+"pep": 589,
+"title": "TypedDict: Type Hints for Dictionaries with a Fixed Set of Keys",
+"section": "Specification",
+"url": "https://peps.python.org/pep-0589/"
+}
+],
+"plan": [
+"How do I type a dictionary with a fixed set of keys?"
+],
+"trace": [
+{
+"node": "plan",
+"ms": 0.0
+},
+{
+"node": "retrieve",
+"ms": 207.8
+},
+{
+"node": "synthesize",
+"ms": 0.5
+},
+{
+"node": "verify",
+"ms": 0.2
+},
+{
+"node": "finalize",
+"ms": 0.0
+}
+]
+},
+{
+"question": "What is structural pattern matching?",
+"answer": "Full pattern matching differs from this in that there is more variety in structural patterns but only a minimum of binding patterns [1]. This PEP provides the motivation and rationale for 634 (\"Structural Pattern Matching: Specification\") [2].",
+"support_rate": 1.0,
+"sources": [
+{
+"n": 1,
+"pep": 635,
+"title": "Structural Pattern Matching: Motivation and Rationale",
+"section": "Patterns",
+"url": "https://peps.python.org/pep-0635/"
+},
+{
+"n": 2,
+"pep": 635,
+"title": "Structural Pattern Matching: Motivation and Rationale",
+"section": "Abstract",
+"url": "https://peps.python.org/pep-0635/"
+}
+],
+"plan": [
+"What is structural pattern matching?"
+],
+"trace": [
+{
+"node": "plan",
+"ms": 0.0
+},
+{
+"node": "retrieve",
+"ms": 204.2
+},
+{
+"node": "synthesize",
+"ms": 0.4
+},
+{
+"node": "verify",
+"ms": 0.2
+},
+{
+"node": "finalize",
+"ms": 0.0
+}
+]
+},
+{
+"question": "How are build system requirements declared in pyproject.toml?",
+"answer": "For the vast majority of Python projects that rely upon setuptools, the pyproject.toml file will be:: [build-system] # Minimum requirements for the build system to execute. requires = [\"setuptools\"] # PEP 508 specifications [1]. A pyproject.toml file may be used to store configuration details other than build-related data and thus lack a [build-system] table legitimately [1].",
+"support_rate": 1.0,
+"sources": [
+{
+"n": 1,
+"pep": 518,
+"title": "Specifying Minimum Build System Requirements for Python Projects",
+"section": "build-system table",
+"url": "https://peps.python.org/pep-0518/"
+}
+],
+"plan": [
+"How are build system requirements declared in pyproject.toml?"
+],
+"trace": [
+{
+"node": "plan",
+"ms": 0.0
+},
+{
+"node": "retrieve",
+"ms": 204.2
+},
+{
+"node": "synthesize",
+"ms": 0.4
+},
+{
+"node": "verify",
+"ms": 0.2
+},
+{
+"node": "finalize",
+"ms": 0.0
+}
+]
+}
+]
